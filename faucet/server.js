@@ -231,23 +231,51 @@ function createSigner() {
 // Two rules fix it. Serialize, so two requests can never take the same nonce.
 // Resync before each send and once more after a nonce error, so a cache that has
 // drifted is corrected by the next request instead of by a restart.
+//
+// Third rule [2026-10-20]: the resync must not go backwards. Geth adds a freshly
+// sent transaction to the pool's pending count asynchronously, so a payout that
+// starts ~200 ms after the previous one reads the old "pending" nonce and fails
+// with "replacement transaction underpriced" (4 of 10 back-to-back requests in a
+// live test). The faucet remembers the last nonce it used and, for a short window,
+// never goes below it. The window is short so a dropped transaction cannot leave a
+// permanent gap: after it the chain is trusted again.
 let sendQueue = Promise.resolve();
+let lastNonce = -1;
+let lastNonceAt = 0;
+const NONCE_FLOOR_MS = 30 * 1000;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 function isNonceError(error) {
     const text = [error && error.code, error && error.shortMessage, error && error.message]
         .filter(Boolean).join(' ').toLowerCase();
-    return text.includes('nonce') || text.includes('replacement transaction underpriced');
+    return text.includes('nonce') || text.includes('replacement');
+}
+
+async function resyncNonce() {
+    if (!signer || typeof signer.reset !== 'function') return;
+    signer.reset();
+    if (typeof signer.getNonce !== 'function' || typeof signer.increment !== 'function') return;
+    const chain = await signer.getNonce('pending');
+    if (lastNonce >= 0 && Date.now() - lastNonceAt < NONCE_FLOOR_MS) {
+        for (let n = chain; n <= lastNonce; n += 1) signer.increment();
+    }
 }
 
 async function sendFromFaucet(send) {
     const run = sendQueue.then(async () => {
-        for (let attempt = 0; attempt < 2; attempt += 1) {
-            if (signer && typeof signer.reset === 'function') signer.reset();
+        for (let attempt = 0; attempt < 4; attempt += 1) {
             try {
-                return await send();
+                await resyncNonce();
+                const tx = await send();
+                if (tx && typeof tx.nonce === 'number') {
+                    lastNonce = Math.max(lastNonce, tx.nonce);
+                    lastNonceAt = Date.now();
+                }
+                return tx;
             } catch (error) {
-                if (attempt === 0 && isNonceError(error)) {
-                    console.warn('Nonce out of sync, resyncing and retrying once:', error.shortMessage || error.message);
+                if (attempt < 3 && isNonceError(error)) {
+                    console.warn(`Nonce out of sync (attempt ${attempt + 1}), resyncing:`, error.shortMessage || error.message);
+                    await sleep(400 * (attempt + 1));
                     continue;
                 }
                 throw error;
