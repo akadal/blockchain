@@ -9,8 +9,9 @@
         content="Learn blockchain fundamentals step by step: hashing, encryption, digital signatures, blocks, chains, wallets, and transactions.">
     <meta name="author" content="akadal">
     <meta name="theme-color" content="#080b10">
-    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/style.css?v=2">
     <link rel="stylesheet" href="css/dao-studio.css?v=2">
+    <link rel="stylesheet" href="css/studios.css?v=2">
 </head>
 
 <body>
@@ -417,7 +418,7 @@
                             <span>Your Stake (Troops %)</span>
                             <span id="posStakeValueDisplay" style="color: var(--accent-purple);">50%</span>
                         </label>
-                        <input type="range" id="posStakeSlider" class="form-range" min="1" max="99" value="50" oninput="updatePosNetworkState()">
+                        <input type="range" id="posStakeSlider" class="form-range" min="1" max="90" value="50" oninput="updatePosNetworkState()">
                     </div>
 
                     <div class="form-group">
@@ -443,7 +444,7 @@
                         In some private networks, neither puzzles nor troops are needed. A predefined set of trusted <strong>Authorities</strong> (The Emperor's Council) takes turns validating the plan. It is extremely fast, but highly centralized.
                     </p>
 
-                    <div id="poaNodes" style="display: flex; gap: var(--space-lg); justify-content: center; margin-bottom: var(--space-lg);">
+                    <div id="poaNodes" style="display: flex; flex-wrap: wrap; gap: var(--space-lg); justify-content: center; margin-bottom: var(--space-lg);">
                         <!-- Rendered by JS -->
                     </div>
 
@@ -576,6 +577,7 @@
                 <div class="info-box info-purple">
                     <strong>BIP39 Standard:</strong> A mnemonic is 12 (or 24) words selected from a 2048-word
                     dictionary. These words encode your entropy and can regenerate your entire wallet.
+                    Simplified for teaching: real wallets use PBKDF2 (BIP39), secp256k1 and Keccak-256, so these addresses are not usable in MetaMask.
                 </div>
 
                 <button onclick="generateWallet()" id="walletGenBtn" class="btn btn-purple btn-full"
@@ -640,7 +642,7 @@
                     <div class="card-title" style="color: var(--accent-blue);">Create Transaction</div>
 
                     <button onclick="loadWalletForTx()" class="btn btn-ghost btn-sm"
-                        style="margin-bottom: var(--space-md);">Load Wallet from Step 7 ↩</button>
+                        style="margin-bottom: var(--space-md);">Load Wallet from the Wallet tab ↩</button>
 
                     <div class="form-group">
                         <label class="form-label">From Address</label>
@@ -670,7 +672,7 @@
                         </div>
 
                         <div id="txVerifyResult" class="signature-result verified" style="margin-top: var(--space-md);">
-                            ✔ Signature Valid — Transaction Authentic
+                            ✔ Signature created (simulated)
                         </div>
 
                         <button onclick="mineTransaction()" id="txMineBtn" class="btn btn-orange btn-full"
@@ -1323,8 +1325,8 @@
 
                 <!-- Mode Toggle -->
                 <div class="wallet-mode-toggle" style="margin-bottom: var(--space-lg);">
-                    <button class="wallet-mode-btn active" id="nftModeSimulated" onclick="setNftMode('simulated')">🧪 Simulated (Eğitim Modu)</button>
-                    <button class="wallet-mode-btn" id="nftModeWeb3" onclick="setNftMode('web3')">🌐 Web3 (MetaMask/Gerçek)</button>
+                    <button class="wallet-mode-btn" id="nftModeSimulated" onclick="setNftMode('simulated')">🧪 Simulated (Eğitim Modu)</button>
+                    <button class="wallet-mode-btn active" id="nftModeStudio" onclick="setNftMode('studio')">🖼️ NFT Stüdyosu (Akadal Chain)</button>
                 </div>
 
                 <!-- SIMULATED MODE CONTAINER -->
@@ -1512,272 +1514,10 @@
 
                 </div> <!-- END SIMULATED MODE CONTAINER -->
 
-                <!-- WEB3 MODE CONTAINER -->
-                <div id="nftWeb3Container" style="display: none;">
-
-                    <!-- Wallet & Contract Info -->
-                    <div class="card">
-                        <div class="card-title" style="color: var(--accent-orange);">🔗 Web3 Wallet & Contract</div>
-
-                        <div id="web3NftWalletSection">
-                            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: var(--space-md);">Please connect your MetaMask wallet. Ensure you are on the <strong>Akadal Chain</strong>.</p>
-                            <button onclick="web3NftConnectWallet()" id="web3NftConnectBtn" class="btn btn-orange btn-full">Connect MetaMask 🦊</button>
-                        </div>
-
-                        <div id="web3NftContractSection" style="display: none; margin-top: var(--space-md);">
-                            <div class="wallet-badge" style="margin-bottom: var(--space-md);">
-                                <div class="wallet-badge-row">
-                                    <span class="wallet-badge-label">Wallet</span>
-                                    <span class="wallet-badge-value" id="web3NftWalletAddr">—</span>
-                                </div>
-                                <div class="wallet-badge-row">
-                                    <span class="wallet-badge-label">Network</span>
-                                    <span class="wallet-badge-value" id="web3NftNetwork">—</span>
-                                </div>
-                            </div>
-
-                            <div class="te-split" style="gap: var(--space-md);">
-                                <div class="te-split-half" style="border-right: 1px solid var(--border-color); padding-right: var(--space-md);">
-                                    <div class="card-title" style="font-size: 14px; color: var(--accent-blue);">Load Existing</div>
-                                    <div class="form-group">
-                                        <label class="form-label">Contract Address</label>
-                                        <input type="text" id="web3NftContractAddr" class="form-input form-input-sm" placeholder="0x...">
-                                    </div>
-                                    <button onclick="web3NftLoadContract()" id="web3NftLoadBtn" class="btn btn-blue btn-sm btn-full">Load Contract ⬇️</button>
-                                </div>
-
-                                <div class="te-split-half" style="padding-left: var(--space-md);">
-                                    <div class="card-title" style="font-size: 14px; color: var(--accent-purple);">Deploy New NFT</div>
-                                    <div style="display:flex;gap:var(--space-sm);">
-                                        <div class="form-group" style="flex:1;">
-                                            <label class="form-label">Collection Name</label>
-                                            <input type="text" id="web3DeployName" class="form-input form-input-sm" placeholder="My Web3 NFT">
-                                        </div>
-                                        <div class="form-group" style="flex:1;">
-                                            <label class="form-label">Symbol</label>
-                                            <input type="text" id="web3DeploySymbol" class="form-input form-input-sm" placeholder="W3NFT">
-                                        </div>
-                                    </div>
-                                    <button onclick="web3NftDeployContract('advancednft')" id="web3NftDeployBtn" class="btn btn-purple btn-sm btn-full">Deploy New NFT 🚀</button>
-                                </div>
-                            </div>
-
-                            <div id="web3NftContractInfo" style="display: none; margin-top: var(--space-md);">
-                                <div class="wallet-badge">
-                                    <div class="wallet-badge-row">
-                                        <span class="wallet-badge-label">Name</span>
-                                        <span class="wallet-badge-value" id="web3NftName">—</span>
-                                    </div>
-                                    <div class="wallet-badge-row">
-                                        <span class="wallet-badge-label">Symbol</span>
-                                        <span class="wallet-badge-value" id="web3NftSymbol">—</span>
-                                    </div>
-                                    <div class="wallet-badge-row">
-                                        <span class="wallet-badge-label">Total Supply</span>
-                                        <span class="wallet-badge-value" id="web3NftTotalSupply">—</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Web3 Interaction Container (hidden until contract loaded) -->
-                    <div id="web3NftInteractionContainer" style="display: none;">
-
-                        <!-- Mint Web3 NFT -->
-                        <div class="card">
-                            <div class="card-title" style="color:var(--accent-green);">Mint On-Chain NFT</div>
-                            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: var(--space-md);">Mints an NFT with 100% on-chain metadata (Base64 encoded).</p>
-                            <div class="form-group">
-                                <label class="form-label">Name</label>
-                                <input type="text" id="web3MintName" class="form-input form-input-sm" placeholder="Crypto Art">
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Description</label>
-                                <input type="text" id="web3MintDesc" class="form-input form-input-sm" placeholder="A unique digital asset">
-                            </div>
-                            <div style="display:flex;gap:var(--space-sm);">
-                                <div class="form-group" style="flex:1;">
-                                    <label class="form-label">Category</label>
-                                    <select id="web3MintCategory" class="form-input form-input-sm">
-                                        <option value="Art">Art</option>
-                                        <option value="Photography">Photography</option>
-                                        <option value="Music">Music</option>
-                                        <option value="Video">Video</option>
-                                        <option value="Collectible">Collectible</option>
-                                        <option value="Gaming">Gaming</option>
-                                        <option value="Domain">Domain</option>
-                                    </select>
-                                </div>
-                                <div class="form-group" style="flex:1;">
-                                    <label class="form-label">Rarity</label>
-                                    <select id="web3MintRarity" class="form-input form-input-sm">
-                                        <option value="Common">Common</option>
-                                        <option value="Uncommon">Uncommon</option>
-                                        <option value="Rare">Rare</option>
-                                        <option value="Epic">Epic</option>
-                                        <option value="Legendary">Legendary</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="form-group">
-                                <label class="form-label">Image Upload (Optional)</label>
-                                <input type="file" id="web3MintFile" accept="image/*" class="form-input form-input-sm" style="padding: 4px;">
-                                <p style="font-size: 11px; color: var(--text-muted); margin-top: 4px;">If no image is selected, an auto-generated one will be used.</p>
-                            </div>
-                            <button onclick="web3NftMint()" id="web3NftMintBtn" class="btn btn-green btn-full">Mint to My Address 🎨</button>
-                        </div>
-
-                        <!-- RWA Tokenization -->
-                        <div class="card">
-                            <div class="card-title" style="color:var(--accent-gold);">Tokenize Real World Asset (On-Chain)</div>
-                            <div class="info-box info-orange" style="margin-bottom:var(--space-md);">
-                                <strong>RWA Tokenization:</strong> Convert physical assets (property, art, patents) into NFTs with legal metadata.
-                            </div>
-                            <div style="display:flex;gap:var(--space-sm);">
-                                <div class="form-group" style="flex:1;">
-                                    <label class="form-label">Asset Type</label>
-                                    <select id="web3RwaType" class="form-input form-input-sm">
-                                        <option value="Real Estate">Real Estate</option>
-                                        <option value="Fine Art">Fine Art</option>
-                                        <option value="Vehicle">Vehicle</option>
-                                        <option value="Patent">Patent</option>
-                                        <option value="Certificate">Certificate</option>
-                                        <option value="Document">Document</option>
-                                    </select>
-                                </div>
-                                <div class="form-group" style="flex:1;">
-                                    <label class="form-label">Asset Name</label>
-                                    <input type="text" id="web3RwaName" class="form-input form-input-sm" placeholder="Downtown Apartment">
-                                </div>
-                            </div>
-                            <div style="display:flex;gap:var(--space-sm);">
-                                <div class="form-group" style="flex:1;">
-                                    <label class="form-label">Appraised Value ($)</label>
-                                    <input type="number" id="web3RwaValue" class="form-input form-input-sm" placeholder="250000">
-                                </div>
-                                <div class="form-group" style="flex:1;">
-                                    <label class="form-label">Document Reference</label>
-                                    <input type="text" id="web3RwaDoc" class="form-input form-input-sm" placeholder="Title Deed #12345">
-                                </div>
-                            </div>
-                            <button onclick="web3NftMintRWA()" id="web3NftMintRWABtn" class="btn btn-orange btn-full">Tokenize Asset 🏠</button>
-                        </div>
-
-                        <!-- Web3 Collection Stats -->
-                        <div class="card">
-                            <div class="card-title" style="color:var(--accent-cyan);">Collection Stats</div>
-                            <div class="te-metrics">
-                                <div class="te-metric">
-                                    <div class="te-metric-label">Total NFTs</div>
-                                    <div class="te-metric-value" id="web3NftStatsTotal">0</div>
-                                </div>
-                                <div class="te-metric">
-                                    <div class="te-metric-label">For Sale</div>
-                                    <div class="te-metric-value" id="web3NftStatsForSale" style="color:var(--accent-gold);">0</div>
-                                </div>
-                                <div class="te-metric">
-                                    <div class="te-metric-label">Unique Owners</div>
-                                    <div class="te-metric-value" id="web3NftStatsOwners" style="color:var(--accent-blue);">0</div>
-                                </div>
-                                <div class="te-metric">
-                                    <div class="te-metric-label">Volume</div>
-                                    <div class="te-metric-value" id="web3NftStatsVolume" style="color:var(--accent-green);">0 ETH</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Web3 Gallery (Tabs) -->
-                        <div class="card">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md); border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
-                                <div class="wallet-mode-toggle" style="background: transparent; border: none; margin: 0; padding: 0;">
-                                    <button class="wallet-mode-btn active" id="web3GalleryTabMarket" onclick="setWeb3GalleryTab('market')" style="padding: 4px 12px; font-size: 14px;">Marketplace</button>
-                                    <button class="wallet-mode-btn" id="web3GalleryTabMy" onclick="setWeb3GalleryTab('my')" style="padding: 4px 12px; font-size: 14px;">My Collection</button>
-                                </div>
-                                <button onclick="updateWeb3NftGallery()" class="btn btn-sm btn-ghost">Refresh 🔄</button>
-                            </div>
-
-                            <div class="nft-gallery-grid" id="web3NftGalleryGrid">
-                                <p style="color:var(--text-muted);grid-column:1/-1;text-align:center;">Load a contract or mint an NFT to view.</p>
-                            </div>
-                        </div>
-
-                        <!-- Transfer -->
-                        <div class="card">
-                            <div class="card-title" style="color:var(--accent-green);">Transfer NFT</div>
-                            <div style="display:flex;gap:var(--space-sm);align-items:end;flex-wrap:wrap;">
-                                <div class="form-group" style="flex:2;min-width:150px;">
-                                    <label class="form-label">NFT</label>
-                                    <select id="web3TransferId" class="form-input form-input-sm"></select>
-                                </div>
-                                <div class="form-group" style="flex:1;min-width:120px;">
-                                    <label class="form-label">To</label>
-                                    <input type="text" id="web3TransferTo" class="form-input form-input-sm" placeholder="0x...">
-                                </div>
-                                <button onclick="web3NftTransfer()" class="btn btn-green">Transfer ↔️</button>
-                            </div>
-                        </div>
-
-                        <!-- Marketplace -->
-                        <div class="card">
-                            <div class="card-title" style="color:var(--accent-gold);">Marketplace</div>
-                            <div style="display:flex;gap:var(--space-sm);align-items:end;flex-wrap:wrap;margin-bottom:var(--space-md);">
-                                <div class="form-group" style="flex:2;min-width:150px;">
-                                    <label class="form-label">List for Sale</label>
-                                    <select id="web3SellId" class="form-input form-input-sm"></select>
-                                </div>
-                                <div class="form-group" style="flex:1;min-width:80px;">
-                                    <label class="form-label">Price (ETH)</label>
-                                    <input type="number" id="web3SellPrice" class="form-input form-input-sm" placeholder="1.5">
-                                </div>
-                                <button onclick="web3NftList()" class="btn btn-orange">List 🏷️</button>
-                            </div>
-                        </div>
-
-                        <!-- Fractional Ownership -->
-                        <div class="card">
-                            <div class="card-title" style="color:var(--accent-pink);">Fractional Ownership</div>
-                            <div class="info-box info-purple" style="margin-bottom:var(--space-md);">
-                                <strong>Fractionalization:</strong> Split an NFT into fungible shares. Multiple people can co-own a single high-value asset.
-                            </div>
-                            <div style="display:flex;gap:var(--space-sm);align-items:end;flex-wrap:wrap;margin-bottom:var(--space-md);">
-                                <div class="form-group" style="flex:2;min-width:150px;">
-                                    <label class="form-label">NFT</label>
-                                    <select id="web3FracId" class="form-input form-input-sm"></select>
-                                </div>
-                                <div class="form-group" style="flex:1;min-width:80px;">
-                                    <label class="form-label">Shares</label>
-                                    <input type="number" id="web3FracShares" class="form-input form-input-sm" placeholder="100">
-                                </div>
-                                <button onclick="web3NftFractionalize()" class="btn btn-purple">Split 🧩</button>
-                            </div>
-                            <div style="display:flex;gap:var(--space-sm);align-items:end;flex-wrap:wrap;">
-                                <div class="form-group" style="flex:2;min-width:150px;">
-                                    <label class="form-label">Fractionalized NFT</label>
-                                    <select id="web3ShareNftId" class="form-input form-input-sm"></select>
-                                </div>
-                                <div class="form-group" style="flex:1;min-width:80px;">
-                                    <label class="form-label">To</label>
-                                    <input type="text" id="web3ShareTo" class="form-input form-input-sm" placeholder="0x...">
-                                </div>
-                                <div class="form-group" style="flex:1;min-width:60px;">
-                                    <label class="form-label">Amount</label>
-                                    <input type="number" id="web3ShareAmount" class="form-input form-input-sm" placeholder="10">
-                                </div>
-                                <button onclick="web3NftTransferShares()" class="btn btn-ghost">Transfer Shares</button>
-                            </div>
-                        </div>
-
-                        <!-- Web3 Event Log -->
-                        <div class="card">
-                            <div class="card-title" style="color:var(--text-secondary);">On-Chain Event Log</div>
-                            <div class="te-event-log" id="web3NftEventLog">
-                                <p style="color:var(--text-muted);font-size:13px;">No events yet.</p>
-                            </div>
-                        </div>
-
-                    </div>
-                </div> <!-- END WEB3 MODE CONTAINER -->
+                <!-- STUDIO MODE CONTAINER: NFT Studio (js/nft-studio.js) -->
+                <div id="nftStudioContainer" style="display: none;">
+                    <div id="nftStudio" class="ds-root"></div>
+                </div> <!-- END STUDIO MODE CONTAINER -->
 
             </div>
 
@@ -1807,8 +1547,8 @@
 
                 <!-- Mode Toggle -->
                 <div class="wallet-mode-toggle" style="margin-bottom: var(--space-lg);">
-                    <button class="wallet-mode-btn active" id="defiModeSimulated" onclick="setDefiMode('simulated')">🧪 Simulated (Eğitim Modu)</button>
-                    <button class="wallet-mode-btn" id="defiModeWeb3" onclick="setDefiMode('web3')">🌐 Web3 (MetaMask/Gerçek)</button>
+                    <button class="wallet-mode-btn" id="defiModeSimulated" onclick="setDefiMode('simulated')">🧪 Simulated (Eğitim Modu)</button>
+                    <button class="wallet-mode-btn active" id="defiModeStudio" onclick="setDefiMode('studio')">🏦 DeFi Stüdyosu (Akadal Chain)</button>
                 </div>
 
                 <!-- SIMULATED MODE CONTAINER -->
@@ -1996,207 +1736,10 @@
                 </div>
                 </div> <!-- END SIMULATED MODE CONTAINER -->
 
-                <!-- WEB3 MODE CONTAINER -->
-                <div id="defiWeb3Container" style="display: none;">
-
-                    <!-- Wallet & AMM Setup -->
-                    <div class="card">
-                        <div class="card-title" style="color: var(--accent-orange);">🔗 Web3 Wallet & AMM Contract</div>
-
-                        <div id="web3DefiWalletSection">
-                            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: var(--space-md);">Please connect your MetaMask wallet. Ensure you are on the <strong>Akadal Chain</strong>.</p>
-                            <button onclick="web3DefiConnectWallet()" id="web3DefiConnectBtn" class="btn btn-orange btn-full">Connect MetaMask 🦊</button>
-                        </div>
-
-                        <div id="web3DefiAmmSection" style="display: none; margin-top: var(--space-md);">
-                            <div class="wallet-badge" style="margin-bottom: var(--space-md);">
-                                <div class="wallet-badge-row">
-                                    <span class="wallet-badge-label">Wallet</span>
-                                    <span class="wallet-badge-value" id="web3DefiWalletAddr">—</span>
-                                </div>
-                                <div class="wallet-badge-row">
-                                    <span class="wallet-badge-label">Network</span>
-                                    <span class="wallet-badge-value" id="web3DefiNetwork">—</span>
-                                </div>
-                            </div>
-
-                            <div class="te-split" style="gap: var(--space-md);">
-                                <div class="te-split-half" style="border-right: 1px solid var(--border-color); padding-right: var(--space-md);">
-                                    <div class="card-title" style="font-size: 14px; color: var(--accent-blue);">Load Existing AMM</div>
-                                    <div class="form-group">
-                                        <label class="form-label">AMM Address</label>
-                                        <input type="text" id="web3DefiAmmAddr" class="form-input form-input-sm" placeholder="0x...">
-                                    </div>
-                                    <button onclick="web3DefiLoadAmm()" id="web3DefiLoadBtn" class="btn btn-blue btn-sm btn-full">Load AMM ⬇️</button>
-                                </div>
-
-                                <div class="te-split-half" style="padding-left: var(--space-md);">
-                                    <div class="card-title" style="font-size: 14px; color: var(--accent-purple);">Deploy New AMM & Tokens</div>
-                                    <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: var(--space-sm);">This deploys 2 Test Tokens (TKA & TKB) and a SimpleAMM contract linking them.</p>
-                                    <button onclick="web3DefiDeployAmm()" id="web3DefiDeployBtn" class="btn btn-purple btn-sm btn-full">Deploy AMM Bundle 🚀</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Web3 AMM Interaction (Hidden until loaded) -->
-                    <div id="web3DefiInteractionContainer" style="display: none;">
-
-                        <!-- Web3 Pool Overview -->
-                        <div class="card">
-                            <div class="card-title" style="color:var(--accent-green);">Web3 Pool Overview</div>
-                            <div class="te-metrics" style="margin-bottom: var(--space-sm);">
-                                <div class="te-metric">
-                                    <div class="te-metric-label">Reserve A (<span id="web3DefiSymbolA">TKA</span>)</div>
-                                    <div class="te-metric-value" id="web3DefiReserveA" style="color:var(--accent-blue);">0</div>
-                                </div>
-                                <div class="te-metric">
-                                    <div class="te-metric-label">Reserve B (<span id="web3DefiSymbolB">TKB</span>)</div>
-                                    <div class="te-metric-value" id="web3DefiReserveB" style="color:var(--accent-green);">0</div>
-                                </div>
-                                <div class="te-metric">
-                                    <div class="te-metric-label">Total LP Shares</div>
-                                    <div class="te-metric-value" id="web3DefiTotalShares" style="color:var(--accent-purple);">0</div>
-                                </div>
-                            </div>
-                            <button onclick="web3DefiRefreshPool()" class="btn btn-ghost btn-sm btn-full">Refresh Pool Data 🔄</button>
-                        </div>
-
-                        <!-- Web3 User Balances & Faucet -->
-                        <div class="card">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-sm);">
-                                <div class="card-title" style="color:var(--accent-blue); margin: 0;">Your Wallet Balances</div>
-                                <button onclick="web3DefiMintTokens()" class="btn btn-sm btn-pink">Mint Test Tokens 🚰</button>
-                            </div>
-
-                            <div class="te-metrics">
-                                <div class="te-metric">
-                                    <div class="te-metric-label">Token A</div>
-                                    <div class="te-metric-value" id="web3DefiUserBalA">0</div>
-                                </div>
-                                <div class="te-metric">
-                                    <div class="te-metric-label">Token B</div>
-                                    <div class="te-metric-value" id="web3DefiUserBalB">0</div>
-                                </div>
-                                <div class="te-metric">
-                                    <div class="te-metric-label">Your LP Shares</div>
-                                    <div class="te-metric-value" id="web3DefiUserShares">0</div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Web3 Swap -->
-                        <div class="card">
-                            <div class="card-title" style="color:var(--accent-orange);">Token Swap</div>
-                            <div style="display:flex;gap:var(--space-sm);align-items:end;flex-wrap:wrap;">
-                                <div class="form-group" style="flex:1;min-width:120px;">
-                                    <label class="form-label">Direction</label>
-                                    <select id="web3DefiSwapDir" class="form-input form-input-sm" onchange="web3DefiCalcPreview()">
-                                        <option value="AtoB">Token A → Token B</option>
-                                        <option value="BtoA">Token B → Token A</option>
-                                    </select>
-                                </div>
-                                <div class="form-group" style="flex:1;min-width:100px;">
-                                    <label class="form-label">Amount In</label>
-                                    <input type="number" id="web3DefiSwapAmount" class="form-input form-input-sm" placeholder="10" oninput="web3DefiCalcPreview()">
-                                </div>
-                                <button onclick="web3DefiSwap()" class="btn btn-orange">Swap 🔄</button>
-                            </div>
-                            <div id="web3DefiSwapPreview" style="margin-top:var(--space-xs);font-size:13px;color:var(--text-secondary);">≈ 0 Out</div>
-                        </div>
-
-                        <!-- Web3 Liquidity -->
-                        <div class="card">
-                            <div class="card-title" style="color:var(--accent-purple);">Manage Liquidity</div>
-                            <div class="te-split" style="gap: var(--space-md);">
-                                <div class="te-split-half">
-                                    <div class="form-group">
-                                        <label class="form-label">Add: Token A Amount</label>
-                                        <input type="number" id="web3DefiAddLiqA" class="form-input form-input-sm" placeholder="50">
-                                    </div>
-                                    <div class="form-group">
-                                        <label class="form-label">Add: Token B Amount</label>
-                                        <input type="number" id="web3DefiAddLiqB" class="form-input form-input-sm" placeholder="50">
-                                    </div>
-                                    <button onclick="web3DefiAddLiquidity()" class="btn btn-purple btn-sm btn-full">Add Liquidity 💧</button>
-                                </div>
-                                <div class="te-split-half">
-                                    <div class="form-group">
-                                        <label class="form-label">Remove: LP Shares</label>
-                                        <input type="number" id="web3DefiRemoveShares" class="form-input form-input-sm" placeholder="10">
-                                    </div>
-                                    <button onclick="web3DefiRemoveLiquidity()" class="btn btn-ghost btn-sm btn-full" style="margin-top: 60px;">Remove Liquidity 📤</button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Web3 Lending -->
-                        <div class="card">
-                            <div class="card-title" style="color:var(--accent-cyan);">Web3 Lending & Borrowing</div>
-                            <div class="info-box info-blue" style="margin-bottom:var(--space-md); font-size: 12px;">
-                                <strong>On-Chain Lending:</strong> Deposit Token A as collateral to borrow Token A (simulated loop/test). Collateral ratio: <strong>150%</strong>.
-                            </div>
-                            <div class="te-metrics" style="margin-bottom:var(--space-sm);">
-                                <div class="te-metric">
-                                    <div class="te-metric-label">Collateral</div>
-                                    <div class="te-metric-value" id="web3DefiCollateral" style="color:var(--accent-green);">0</div>
-                                </div>
-                                <div class="te-metric">
-                                    <div class="te-metric-label">Borrowed</div>
-                                    <div class="te-metric-value" id="web3DefiBorrowed" style="color:var(--accent-red);">0</div>
-                                </div>
-                                <div class="te-metric">
-                                    <div class="te-metric-label">Health Factor</div>
-                                    <div class="te-metric-value" id="web3DefiHealth" style="color:var(--accent-green);">∞</div>
-                                </div>
-                            </div>
-                            <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap;margin-bottom:var(--space-sm);">
-                                <div class="form-group" style="flex:1;min-width:100px;">
-                                    <label class="form-label">Deposit Collateral</label>
-                                    <input type="number" id="web3DefiDepositAmt" class="form-input form-input-sm" placeholder="100">
-                                </div>
-                                <button onclick="web3DefiLendingDeposit()" class="btn btn-green btn-sm">Deposit</button>
-                                <button onclick="web3DefiLendingWithdraw()" class="btn btn-ghost btn-sm">Withdraw</button>
-                            </div>
-                            <div style="display:flex;gap:var(--space-sm);flex-wrap:wrap;">
-                                <div class="form-group" style="flex:1;min-width:100px;">
-                                    <label class="form-label">Borrow Amount</label>
-                                    <input type="number" id="web3DefiBorrowAmt" class="form-input form-input-sm" placeholder="50">
-                                </div>
-                                <button onclick="web3DefiLendingBorrow()" class="btn btn-orange btn-sm">Borrow 💳</button>
-                                <button onclick="web3DefiLendingRepay()" class="btn btn-ghost btn-sm">Repay ✅</button>
-                            </div>
-                        </div>
-
-                        <!-- Web3 Yield Farming -->
-                        <div class="card">
-                            <div class="card-title" style="color:var(--accent-gold);">Web3 Yield Farming</div>
-                            <div class="info-box info-orange" style="margin-bottom:var(--space-md); font-size: 12px;">
-                                Stake your <strong>LP Tokens</strong> to earn <strong>FARM</strong> rewards.
-                            </div>
-                            <div class="te-metrics" style="margin-bottom:var(--space-sm);">
-                                <div class="te-metric">
-                                    <div class="te-metric-label">Staked LP</div>
-                                    <div class="te-metric-value" id="web3DefiStakedLP" style="color:var(--accent-purple);">0</div>
-                                </div>
-                                <div class="te-metric">
-                                    <div class="te-metric-label">Pending FARM</div>
-                                    <div class="te-metric-value" id="web3DefiPendingFarm" style="color:var(--accent-gold);">0</div>
-                                </div>
-                            </div>
-                            <div style="display:flex;gap:var(--space-sm);align-items:end;flex-wrap:wrap;">
-                                <div class="form-group" style="flex:1;min-width:100px;">
-                                    <label class="form-label">LP Amount</label>
-                                    <input type="number" id="web3DefiFarmAmt" class="form-input form-input-sm" placeholder="10">
-                                </div>
-                                <button onclick="web3DefiFarmStake()" class="btn btn-green btn-sm">Stake 🌾</button>
-                                <button onclick="web3DefiFarmUnstake()" class="btn btn-ghost btn-sm">Unstake</button>
-                                <button onclick="web3DefiFarmHarvest()" class="btn btn-orange btn-sm">Harvest 🌻</button>
-                            </div>
-                        </div>
-
-                    </div>
-                </div> <!-- END WEB3 MODE CONTAINER -->
+                <!-- STUDIO MODE CONTAINER: DeFi Studio (js/defi-studio.js) -->
+                <div id="defiStudioContainer" style="display: none;">
+                    <div id="defiStudio" class="ds-root"></div>
+                </div> <!-- END STUDIO MODE CONTAINER -->
 
             </div>
 
@@ -2381,26 +1924,31 @@
 
     <!-- App Scripts -->
     <script src="js/wordlist.js"></script>
-    <script src="js/app.js"></script>
+    <script src="js/app.js?v=2"></script>
     <script src="js/hash.js"></script>
     <script src="js/symmetric.js"></script>
-    <script src="js/asymmetric.js"></script>
-    <script src="js/signing.js"></script>
-    <script src="js/consensus.js"></script>
-    <script src="js/block.js"></script>
-    <script src="js/blockchain.js"></script>
-    <script src="js/distributed.js"></script>
+    <script src="js/asymmetric.js?v=2"></script>
+    <script src="js/signing.js?v=2"></script>
+    <script src="js/consensus.js?v=2"></script>
+    <script src="js/block.js?v=2"></script>
+    <script src="js/blockchain.js?v=2"></script>
+    <script src="js/distributed.js?v=2"></script>
     <script src="js/wallet.js"></script>
-    <script src="js/transaction.js"></script>
+    <script src="js/transaction.js?v=2"></script>
     <script src="js/contracts-data.js"></script>
-    <script src="js/contracts.js"></script>
-    <script src="js/tokenomics.js"></script>
-    <script src="js/nft.js"></script>
-    <script src="js/defi.js"></script>
+    <script src="js/contracts.js?v=2"></script>
+    <script src="js/tokenomics.js?v=2"></script>
+    <script src="js/nft.js?v=2"></script>
+    <script src="js/defi.js?v=2"></script>
     <script src="js/dao.js?v=2"></script>
     <script src="js/dao-contract.js?v=2"></script>
     <script src="js/dao-templates.js?v=2"></script>
     <script src="js/dao-studio.js?v=3"></script>
+    <script src="js/studio-kit.js?v=1"></script>
+    <script src="js/nft-contract.js?v=1"></script>
+    <script src="js/nft-studio.js?v=1"></script>
+    <script src="js/defi-contract.js?v=1"></script>
+    <script src="js/defi-studio.js?v=1"></script>
 </body>
 
 </html>

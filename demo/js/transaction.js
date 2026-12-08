@@ -4,7 +4,7 @@
 
 function loadWalletForTx() {
     if (!currentWallet) {
-        showToast('Generate a wallet in Step 7 first!');
+        showToast('Generate a wallet in the Wallet tab first');
         return;
     }
     document.getElementById('txFrom').value = currentWallet.address;
@@ -16,8 +16,18 @@ async function signTransaction() {
     var to = document.getElementById('txTo').value;
     var amount = document.getElementById('txAmount').value;
 
+    if (!currentWallet) {
+        showToast('Generate a wallet in the Wallet tab first');
+        return;
+    }
+
     if (!from || !to || !amount) {
         showToast('Please fill in all transaction fields.');
+        return;
+    }
+
+    if (!(parseFloat(amount) > 0)) {
+        showToast('Amount must be greater than 0');
         return;
     }
 
@@ -39,7 +49,7 @@ async function signTransaction() {
         var txHash = await sha256(txData);
 
         // Sign (simulated — HMAC with private key as key)
-        var privKey = currentWallet ? currentWallet.privateKey : await sha256('default-key');
+        var privKey = currentWallet.privateKey;
         var signature = CryptoJS.HmacSHA256(txHash, privKey).toString();
 
         // Display result
@@ -48,9 +58,9 @@ async function signTransaction() {
 
         var detailsEl = document.getElementById('txDetails');
         detailsEl.innerHTML =
-            '<div class="tx-row"><span class="tx-label">From</span><span class="tx-value">' + shortAddr(from) + '</span></div>' +
-            '<div class="tx-row"><span class="tx-label">To</span><span class="tx-value">' + shortAddr(to) + '</span></div>' +
-            '<div class="tx-row"><span class="tx-label">Amount</span><span class="tx-value" style="color: var(--accent-green);">' + amount + ' TOKEN</span></div>' +
+            '<div class="tx-row"><span class="tx-label">From</span><span class="tx-value">' + escapeHtml(shortAddr(from)) + '</span></div>' +
+            '<div class="tx-row"><span class="tx-label">To</span><span class="tx-value">' + escapeHtml(shortAddr(to)) + '</span></div>' +
+            '<div class="tx-row"><span class="tx-label">Amount</span><span class="tx-value" style="color: var(--accent-green);">' + escapeHtml(String(amount)) + ' TOKEN</span></div>' +
             '<div class="tx-row"><span class="tx-label">Tx Hash</span><span class="tx-value" style="font-size:9px; word-break:break-all;">' + txHash + '</span></div>' +
             '<div class="tx-row"><span class="tx-label">Signature</span><span class="tx-value" style="font-size:9px; color: var(--accent-orange); word-break:break-all;">' + signature + '</span></div>';
 

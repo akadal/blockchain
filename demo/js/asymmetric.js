@@ -15,6 +15,7 @@ function generateRSAKeys() {
         rsaCrypt.getKey(function () {
             document.getElementById('rsaPubKey').value = rsaCrypt.getPublicKey();
             document.getElementById('rsaPrivKey').value = rsaCrypt.getPrivateKey();
+            document.getElementById('rsaEncPubKey').value = rsaCrypt.getPublicKey();
             btn.textContent = 'Generate Key Pair 🎲';
             btn.disabled = false;
             showToast('RSA key pair generated!');
@@ -36,6 +37,11 @@ function rsaEncrypt() {
     var encrypted = encryptor.encrypt(msg);
 
     if (!encrypted) {
+        var k = encryptor.key;
+        if (!k || !k.n) {
+            showToast('Invalid public key');
+            return;
+        }
         showToast('Encryption failed. Message may be too long for RSA.');
         return;
     }

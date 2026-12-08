@@ -111,7 +111,9 @@ async function updateChainFromBlock(startBlock) {
 async function mineChainBlock(blockNum) {
     var nonceEl = document.getElementById('chainNonce' + blockNum);
     var btn = document.getElementById('chainMineBtn' + blockNum);
+    var lockEls = [document.getElementById('chainNum' + blockNum), document.getElementById('chainData' + blockNum), nonceEl];
 
+    lockEls.forEach(function (el) { el.disabled = true; });
     btn.disabled = true;
     btn.innerHTML = '<span class="mining-spinner"></span> Mining...';
 
@@ -132,6 +134,7 @@ async function mineChainBlock(blockNum) {
                 found = true;
                 nonceEl.value = nonce;
                 await updateChainFromBlock(blockNum);
+                lockEls.forEach(function (el) { el.disabled = false; });
                 btn.disabled = false;
                 btn.textContent = 'Mine ⛏️';
                 showToast('Block ' + blockNum + ' mined!');

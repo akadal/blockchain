@@ -24,6 +24,11 @@ async function generateSigningKeys() {
         document.getElementById('sigPubKey').textContent = bytesToHex(new Uint8Array(pubKeyRaw));
         document.getElementById('sigPrivKey').textContent = privKeyJwk.d;
 
+        // Old signature belongs to the old key pair
+        document.getElementById('sigSignature').textContent = '—';
+        document.getElementById('sigVerifySignature').value = '';
+        document.getElementById('sigVerifyResult').style.display = 'none';
+
         btn.textContent = 'Generate Key Pair 🎲';
         btn.disabled = false;
         showToast('ECDSA key pair generated!');
@@ -56,6 +61,7 @@ async function signMessage() {
 
         var sigHex = bytesToHex(new Uint8Array(signature));
         document.getElementById('sigSignature').textContent = sigHex;
+        document.getElementById('sigVerifyResult').style.display = 'none';
 
         // Auto-fill verify section
         document.getElementById('sigVerifyMessage').value = message;
@@ -79,6 +85,18 @@ async function verifySignature() {
         showToast('Please fill in all verify fields.');
         return;
     }
+
+    function isHex(s) { return s.length > 0 && s.length % 2 === 0 && /^[0-9a-f]+$/i.test(s); }
+    function showError(text) {
+        resultEl.style.display = 'block';
+        resultEl.className = 'signature-result failed';
+        resultEl.textContent = '✘ ' + text;
+    }
+
+    pubKeyHex = pubKeyHex.trim();
+    sigHex = sigHex.trim();
+    if (!isHex(pubKeyHex)) { showError('Public key is not valid'); return; }
+    if (!isHex(sigHex)) { showError('Signature is not valid hex'); return; }
 
     try {
         var pubKeyBytes = hexToBytes(pubKeyHex);
@@ -106,11 +124,9 @@ async function verifySignature() {
             resultEl.textContent = '✔ Signature Valid — Message is authentic!';
         } else {
             resultEl.className = 'signature-result failed';
-            resultEl.textContent = '✘ Signature Invalid — Message was tampered with!';
+            resultEl.textContent = '✘ Signature invalid (message changed, wrong key, or bad signature)';
         }
     } catch (e) {
-        resultEl.style.display = 'block';
-        resultEl.className = 'signature-result failed';
-        resultEl.textContent = '✘ Verification Error: ' + e.message;
+        showError('Public key is not valid');
     }
 }

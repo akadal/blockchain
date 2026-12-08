@@ -23,6 +23,7 @@ window.setDecisionPoW = function(dec) {
 }
 
 window.updatePowPreview = function() {
+    if (powMining) return;
     const id = document.getElementById('powStudentId').value;
     const btn = document.getElementById('powMineBtn');
     if (id && powDecision) {
@@ -90,6 +91,11 @@ window.toggleMining = async function() {
 // --- 2. Proof of Stake (PoS) - Troop Deployment ---
 let posDecision = null;
 let posGenerals = [];
+// Bot decisions are rolled once so slider moves do not re-roll them
+const posBotDecisions = {
+    bot1: Math.random() > 0.5 ? 'ATTACK' : 'RETREAT',
+    bot2: Math.random() > 0.5 ? 'ATTACK' : 'RETREAT'
+};
 
 window.setDecisionPoS = function(dec) {
     posDecision = dec;
@@ -124,9 +130,13 @@ window.updatePosNetworkState = function() {
 
     posGenerals = [
         { id: 'user', name: 'YOU (General)', stake: userStake, decision: posDecision || '?', color: 'var(--accent-purple)' },
-        { id: 'bot1', name: 'General Alaric', stake: bot1Stake, decision: Math.random() > 0.5 ? 'ATTACK' : 'RETREAT', color: 'var(--text-muted)' },
-        { id: 'bot2', name: 'General Belisarius', stake: bot2Stake, decision: Math.random() > 0.5 ? 'ATTACK' : 'RETREAT', color: 'var(--text-secondary)' }
+        { id: 'bot1', name: 'General Alaric', stake: bot1Stake, decision: posBotDecisions.bot1, color: 'var(--text-muted)' },
+        { id: 'bot2', name: 'General Belisarius', stake: bot2Stake, decision: posBotDecisions.bot2, color: 'var(--text-secondary)' }
     ];
+
+    // Hide an old election result: it no longer matches the stakes
+    const electionArea = document.getElementById('posElectionArea');
+    if (electionArea) electionArea.style.display = 'none';
 
     // 3. Render List
     const list = document.getElementById('posNetworkList');

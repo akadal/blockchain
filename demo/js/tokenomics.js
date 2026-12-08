@@ -33,7 +33,9 @@ var tokenEconomy = {
 function createTokenEconomy() {
     var name = document.getElementById('teTokenName').value.trim() || 'DemoToken';
     var symbol = document.getElementById('teTokenSymbol').value.trim() || 'DMT';
-    var supply = parseFloat(document.getElementById('teInitialSupply').value) || 1000000;
+    var supplyRaw = document.getElementById('teInitialSupply').value.trim();
+    var supply = supplyRaw === '' ? 1000000 : parseFloat(supplyRaw);
+    if (!(supply > 0)) { showToast('Initial supply must be greater than 0'); return; }
 
     tokenEconomy.created = true;
     tokenEconomy.token.name = name;
@@ -292,8 +294,10 @@ function teCreateVesting() {
     if (!tokenEconomy.created) return;
     var to = document.getElementById('teVestingTo').value;
     var amount = parseFloat(document.getElementById('teVestingAmount').value);
-    var duration = parseInt(document.getElementById('teVestingDuration').value) || 30;
+    var duration = parseInt(document.getElementById('teVestingDuration').value);
+    if (isNaN(duration)) duration = 30;
     if (!to || !amount || amount <= 0) { showToast('Fill all vesting fields.'); return; }
+    if (duration < 1) { showToast('Vesting duration must be at least 1 day'); return; }
 
     // Vesting now acts as a form of minting
     tokenEconomy.totalMinted += amount;
@@ -506,7 +510,7 @@ function updateEventLog() {
         div.className = 'te-event te-event-' + ev.type;
         div.innerHTML =
             '<span class="te-event-badge te-badge-' + ev.type + '">' + getEventIcon(ev.type) + '</span>' +
-            '<span class="te-event-msg">' + ev.message + '</span>' +
+            '<span class="te-event-msg">' + escapeHtml(ev.message) + '</span>' +
             '<span class="te-event-time">' + ev.timeStr + '</span>';
         container.appendChild(div);
     });
@@ -568,6 +572,7 @@ function fmt(n) {
 function recalcPrice() {
     if (!tokenEconomy.created) return;
     var totalSupply = tokenEconomy.totalMinted - tokenEconomy.totalBurned;
+    var realSupply = totalSupply;
     if (totalSupply <= 0) totalSupply = 1;
 
     var totalStaked = 0;
@@ -616,7 +621,7 @@ function recalcPrice() {
     var priceEl = document.getElementById('teTokenPrice');
     if (priceEl) priceEl.textContent = '$' + tokenEconomy.price.toFixed(2);
     var mcapEl = document.getElementById('teMarketCap');
-    if (mcapEl) mcapEl.textContent = '$' + fmt(tokenEconomy.price * totalSupply);
+    if (mcapEl) mcapEl.textContent = '$' + fmt(realSupply <= 0 ? 0 : tokenEconomy.price * totalSupply);
     var changeEl = document.getElementById('tePriceChange');
     if (changeEl && tokenEconomy.priceHistory.length >= 2) {
         var prev = tokenEconomy.priceHistory[tokenEconomy.priceHistory.length - 2].price;
@@ -714,9 +719,20 @@ function teSocialChange(param) {
     if (valEl) valEl.textContent = slider.value;
     recalcPrice();
     drawPriceChart();
-    logEvent('social', param.charAt(0).toUpperCase() + param.slice(1) + ' changed to ' + slider.value);
-    updateEventLog();
 }
+
+// Log a social change once, when the slider is released (not on every input tick)
+document.addEventListener('DOMContentLoaded', function () {
+    ['community', 'buzz', 'devActivity', 'marketTrend', 'fud'].forEach(function (param) {
+        var slider = document.getElementById('teSocial_' + param);
+        if (!slider) return;
+        slider.addEventListener('change', function () {
+            if (!tokenEconomy.created) return;
+            logEvent('social', param.charAt(0).toUpperCase() + param.slice(1) + ' changed to ' + slider.value);
+            updateEventLog();
+        });
+    });
+});
 
 function updateSocialSliders() {
     ['community', 'buzz', 'devActivity', 'marketTrend', 'fud'].forEach(function (param) {

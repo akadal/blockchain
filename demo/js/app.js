@@ -22,10 +22,9 @@ function switchTab(tabId) {
   if (tabId === 'blockchain') initBlockchain();
   if (tabId === 'consensus' && typeof updatePosNetworkState === 'function') {
       updatePosNetworkState();
-      poaSimulateRound();
   }
   if (tabId === 'distributed' && typeof initDistributed === 'function') initDistributed();
-  if (tabId === 'contracts') initContracts();
+  if (tabId === 'contracts' && !window._contractsInited) { window._contractsInited = true; initContracts(); }
   if (tabId === 'tokenomics' && typeof initTokenomics === 'function') initTokenomics();
   if (tabId === 'nft' && typeof initNFT === 'function') initNFT();
   if (tabId === 'defi' && typeof initDeFi === 'function') initDeFi();
@@ -112,5 +111,5 @@ var DIFFICULTY = '0000';
 document.addEventListener('DOMContentLoaded', function () {
   restoreTheme();
   updateHash(); // Show empty hash on load
-  if (typeof initContracts === 'function') initContracts();
+  if (typeof initContracts === 'function' && !window._contractsInited) { window._contractsInited = true; initContracts(); }
 });

@@ -915,6 +915,7 @@ function createSimulatedContract(templateKey, address) {
                 await delay(); store._count -= 1n; return fakeTx();
             },
             getCount: async function () { return store._count; },
+            count: async function () { return store._count; },
             reset: async function () { await delay(); store._count = 0n; return fakeTx(); }
         };
     }

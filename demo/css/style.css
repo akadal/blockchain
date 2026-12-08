@@ -2806,6 +2806,20 @@ select.form-input:focus {
   color: var(--accent-cyan);
 }
 
+[data-theme="light"] .wallet-mode-toggle {
+  background: var(--bg-input);
+}
+
+[data-theme="light"] .wallet-mode-btn {
+  color: var(--text-secondary);
+}
+
+[data-theme="light"] .wallet-mode-btn.active {
+  background: rgba(0, 112, 122, 0.14);
+  border-color: rgba(0, 112, 122, 0.45);
+  color: #00707a;
+}
+
 .te-metrics,
 .te-staking-info {
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));

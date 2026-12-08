@@ -215,20 +215,26 @@ Run integration checks against a running stack:
 node tests/integration_test.js
 ```
 
-Run the DAO contract and DAO Studio tests (local `geth --dev`, 1 s blocks):
+Run the contract and studio tests for the DAO, NFT and DeFi studios (local `geth --dev`,
+1 s blocks; the gas limit matches the live chain because an uploaded NFT image is stored on-chain):
 
 ```bash
-docker run -d --name dao-geth -p 127.0.0.1:18545:8545 ethereum/client-go:v1.13.15   --dev --dev.period 1 --http --http.addr 0.0.0.0 --http.api eth,net,web3 --http.corsdomain '*'
+docker run -d --name dao-geth -p 127.0.0.1:18545:8545 ethereum/client-go:v1.13.15   --dev --dev.period 1 --dev.gaslimit 800000000 --http --http.addr 0.0.0.0 --http.api eth,net,web3 --http.corsdomain '*'
 node --test tests/dao_contract.test.js
 node --test tests/dao_studio.e2e.js
+node --test tests/studios_contract.test.js
+node --test tests/studios.e2e.js
 ```
 
-The browser test drives `demo/index.html` with Playwright (system Edge by default,
-`BROWSER_CHANNEL=chrome` for Chrome) and an injected test wallet. To run either test on the
-live chain, give a funded throwaway key; unused ETH is sent back to it at the end:
+The browser tests drive `demo/index.html` with Playwright (system Edge by default,
+`BROWSER_CHANNEL=chrome` for Chrome) and an injected test wallet. To run any of them on the
+live chain, give a funded throwaway key; unused ETH is sent back to it at the end. On the live
+chain `studios_contract.test.js` runs only its NFT tests: the DeFi ones lock several ETH in test
+pools, and `studios.e2e.js` covers DeFi there.
 
 ```bash
 RPC_URL=https://rpc.blockchain.akadal.tr FUNDER_KEY=0x... node --test tests/dao_studio.e2e.js
+RPC_URL=https://rpc.blockchain.akadal.tr FUNDER_KEY=0x... node --test tests/studios.e2e.js
 ```
 
 Override integration targets when needed:
@@ -249,7 +255,7 @@ node tests/integration_test.js
 |-- nginx/                      # RPC proxy image and CORS-aware Nginx config
 |-- faucet/                     # Main app, faucet API, AkadalUSDT contract artifact
 |-- demo/                       # Interactive browser learning lab
-|-- tests/                      # Unit, integration, DAO contract and DAO Studio browser tests
+|-- tests/                      # Unit, integration, studio contract and studio browser tests (DAO, NFT, DeFi)
 `-- GEMINI.md                   # Maintainer/AI project context
 ```
 

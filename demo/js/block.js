@@ -32,7 +32,9 @@ async function mineSingleBlock() {
     var data = document.getElementById('singleBlockData').value;
     var nonceEl = document.getElementById('singleBlockNonce');
     var btn = document.getElementById('singleMineBtn');
+    var lockEls = [document.getElementById('singleBlockNumber'), document.getElementById('singleBlockData'), nonceEl];
 
+    lockEls.forEach(function (el) { el.disabled = true; });
     btn.disabled = true;
     btn.innerHTML = '<span class="mining-spinner"></span> Mining...';
 
@@ -48,6 +50,7 @@ async function mineSingleBlock() {
             if (hash.startsWith(DIFFICULTY)) {
                 nonceEl.value = nonce;
                 await updateSingleBlock();
+                lockEls.forEach(function (el) { el.disabled = false; });
                 btn.disabled = false;
                 btn.textContent = 'Mine ⛏️';
                 showToast('Block mined! Nonce: ' + nonce);

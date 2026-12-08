@@ -11,6 +11,8 @@ var distributed = {
     peerColors: { A: 'var(--accent-blue)', B: 'var(--accent-green)', C: 'var(--accent-purple)' },
     blockCounter: 0,
     difficulty: '000',
+    epoch: 0,        // bumped on every reset so stale mining loops can stop
+    ready: Promise.resolve(),
     genesisHash: '0'.repeat(64)
 };
 
@@ -25,6 +27,7 @@ function initDistributed() {
 }
 
 function resetDistributed() {
+    distributed.epoch++;
     distributed.blockCounter = 0;
     distributed.peers = {};
 
@@ -36,6 +39,15 @@ function resetDistributed() {
 
     renderDistributed();
     logDist('All nodes initialized with genesis block');
+
+    // Hash the genesis block like any other block so block 1 links to it
+    var epoch = distributed.epoch;
+    distributed.ready = hashBlock(genesis).then(function (h) {
+        genesis.hash = h;
+        genesis.mined = true;
+        if (epoch === distributed.epoch) renderDistributed();
+    });
+    return distributed.ready;
 }
 
 // ==========================================
@@ -84,13 +96,16 @@ async function mineBlockObj(block) {
 // ==========================================
 
 async function distMineBlock(peerId) {
+    await distributed.ready;
     var peer = distributed.peers[peerId];
+    if (peer.mining) return;
     var lastBlock = peer.chain[peer.chain.length - 1];
     var dataInput = document.getElementById('distData_' + peerId);
     var data = dataInput ? dataInput.value.trim() : '';
     if (!data) data = distributed.peerNames[peerId] + ' Block ' + (lastBlock.index + 1);
 
-    // Disable button while mining
+    // Disable button while mining (kept across re-renders via peer.mining)
+    peer.mining = true;
     var btn = document.getElementById('distMineBtn_' + peerId);
     if (btn) { btn.disabled = true; btn.innerHTML = '<span class="mining-spinner"></span> Mining...'; }
 
@@ -98,14 +113,25 @@ async function distMineBlock(peerId) {
     newBlock.minedBy = peerId;
 
     // Mine in chunks for UI responsiveness
-    await mineBlockAsync(newBlock, btn, peerId);
+    await mineBlockAsync(newBlock, btn, peerId, distributed.epoch);
 }
 
-async function mineBlockAsync(block, btn, peerId) {
+async function mineBlockAsync(block, btn, peerId, epoch) {
     var nonce = 0;
     var batchSize = 500;
 
     async function loop() {
+        // Reset happened: the old peer objects are gone, just stop
+        if (epoch !== distributed.epoch) return;
+        var peer = distributed.peers[peerId];
+        var tip = peer.chain[peer.chain.length - 1];
+        if (tip.hash !== block.prevHash) {
+            // Chain was replaced (e.g. by Propagate): this block would have a stale parent
+            peer.mining = false;
+            renderDistributed();
+            logDist(distributed.peerNames[peerId] + ' stopped mining: its chain changed');
+            return;
+        }
         for (var i = 0; i < batchSize; i++) {
             block.nonce = nonce;
             var text = block.index + '' + nonce + block.data + block.prevHash;
@@ -114,8 +140,9 @@ async function mineBlockAsync(block, btn, peerId) {
                 block.hash = hash;
                 block.mined = true;
 
-                distributed.peers[peerId].chain.push(block);
-                if (btn) { btn.disabled = false; btn.textContent = 'Mine Block ⛏️'; }
+                if (epoch !== distributed.epoch) return;
+                peer.chain.push(block);
+                peer.mining = false;
                 renderDistributed();
                 logDist(distributed.peerNames[peerId] + ' mined Block #' + block.index + ' (nonce: ' + nonce + ')');
                 var dataInput = document.getElementById('distData_' + peerId);
@@ -159,9 +186,9 @@ function distPropagate(peerId) {
     }
 }
 
-function distForkScenario() {
+async function distForkScenario() {
     // Reset to fresh state with genesis
-    resetDistributed();
+    await resetDistributed();
 
     // Auto-mine 2 blocks on Node A for base chain
     logDist('🔀 Fork scenario: mining a common base on Node A...');
@@ -211,7 +238,29 @@ function distForkScenario() {
     })();
 }
 
+function distHasFork() {
+    var chains = distributed.peerIds.map(function (id) { return distributed.peers[id].chain; });
+    var maxLen = Math.max.apply(null, chains.map(function (c) { return c.length; }));
+    for (var i = 1; i < maxLen; i++) {
+        var hashes = chains.map(function (c) { return c[i] ? c[i].hash : null; }).filter(Boolean);
+        var unique = hashes.filter(function (v, idx, self) { return self.indexOf(v) === idx; });
+        if (unique.length > 1) return true;
+    }
+    return false;
+}
+
 function distResolve() {
+    var hadFork = distHasFork();
+    var chainsA = distributed.peers['A'].chain;
+    var allSame = distributed.peerIds.every(function (id) {
+        var c = distributed.peers[id].chain;
+        return c.length === chainsA.length && c.every(function (b, i) { return b.hash === chainsA[i].hash; });
+    });
+    if (allSame) {
+        logDist('No fork to resolve: all nodes already agree.');
+        return;
+    }
+
     // Add one more block to Node A to make it longer, then propagate
     var peerA = distributed.peers['A'];
     var peerB = distributed.peers['B'];
@@ -231,12 +280,14 @@ function distResolve() {
             // Propagate
             setTimeout(function () {
                 distPropagate('A');
-                logDist('✅ Fork resolved! Longest chain (Node A) overwrites shorter chains.');
+                if (hadFork) logDist('✅ Fork resolved! Longest chain (Node A) overwrites shorter chains.');
+                else logDist('Nodes synced: longest chain (Node A) propagated.');
             }, 500);
         })();
     } else {
         distPropagate('A');
-        logDist('✅ Fork resolved! Longest chain (Node A) overwrites shorter chains.');
+        if (hadFork) logDist('✅ Fork resolved! Longest chain (Node A) overwrites shorter chains.');
+        else logDist('Nodes synced: longest chain (Node A) propagated.');
     }
 }
 
@@ -245,7 +296,7 @@ function distResolve() {
 // ==========================================
 
 async function distAttackScenario() {
-    resetDistributed();
+    await resetDistributed();
 
     // Auto-mine 1 block on Node A for base chain
     logDist('🚨 51% Attack Simulation started...');
@@ -297,6 +348,13 @@ async function distAttackScenario() {
 function renderDistributed() {
     var container = document.getElementById('distContainer');
     if (!container) return;
+
+    // Keep text typed in the "Block data" inputs across re-renders
+    var savedInputs = {};
+    distributed.peerIds.forEach(function (id) {
+        var el = document.getElementById('distData_' + id);
+        if (el) savedInputs[id] = el.value;
+    });
     container.innerHTML = '';
 
     distributed.peerIds.forEach(function (peerId) {
@@ -322,6 +380,14 @@ function renderDistributed() {
             'class="btn btn-sm btn-blue">Propagate 📡</button>' +
             '</div>';
         peerRow.appendChild(header);
+
+        var dataEl = header.querySelector('#distData_' + peerId);
+        if (dataEl && savedInputs[peerId]) dataEl.value = savedInputs[peerId];
+        if (peer.mining) {
+            var mineBtn = header.querySelector('#distMineBtn_' + peerId);
+            mineBtn.disabled = true;
+            mineBtn.innerHTML = '<span class="mining-spinner"></span> Mining...';
+        }
 
         // Chain blocks
         var chainDiv = document.createElement('div');
