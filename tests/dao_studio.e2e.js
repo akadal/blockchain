@@ -327,6 +327,13 @@ test('company DAO: shareholders vote, the board signs 2 of 3, the treasury pays'
     await useAccount(page, A);
     await tab(page, 'admin');
     await page.fill('#dsAMintTo', D.address);
+    // "1.000" is 1000 in Turkish and 1 in English: the studio refuses it instead of guessing.
+    await page.fill('#dsAMintAmt', '1.000');
+    await page.evaluate(() => { window.DaoStudio.state.tx = null; });
+    await page.click('#dsP-admin [data-act="mint"]');
+    await sleep(1500);
+    assert.equal(await S(page, () => window.DaoStudio.state.tx), null, 'an ambiguous amount sends nothing');
+    assert.ok((await page.locator('#toast').innerText()).includes('1.000'), 'the toast names the refused amount');
     await page.fill('#dsAMintAmt', '25');
     await txClick(page, '#dsP-admin [data-act="mint"]', 'A mints 25 to D');
     assert.equal(await dao.balanceOf(D.address), T(75));
@@ -431,6 +438,13 @@ test('class DAO: a student joins, votes, and the treasury pays tokens', async ()
     assert.equal(await dao.state(id), 2n, 'all votes are in: decided early');
     await txClick(page, btn('execute', id), 'D executes');
     assert.equal(await dao.balanceOf(D.address), T(300));
+
+    // Open membership cannot be closed by a proposal, so the founder may not leave while it is open.
+    await useAccount(page, A);
+    await tab(page, 'admin');
+    await page.click('#dsP-admin [data-act="renounce"]');
+    await sleep(1500);
+    assert.equal(await dao.admin(), A.address, 'the founder role is kept while membership is open');
     await shot(page, 'class-proposals');
 });
 

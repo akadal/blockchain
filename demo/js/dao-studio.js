@@ -25,7 +25,7 @@
     var PROP_SHOW = 30;        // proposals loaded at first, and per "older" click
     var HOLDER_PAGE = 200;
     var AIRDROP_CHUNK = 100;   // addresses per mintBatch transaction
-    var VOTE_GUARD = 20;       // seconds before the deadline when vote buttons switch off (15 s blocks)
+    var VOTE_GUARD = 30;       // seconds before the deadline when vote buttons switch off (15 s blocks + time in MetaMask)
     var PERIODS = [60, 120, 180, 300, 600, 900, 1800, 3600, 21600, 86400, 259200, 604800];
     var APPROVALS = [5000, 6666, 7500, 10000];
     var ACTIONS_BY_MODEL = {
@@ -70,7 +70,7 @@
             txErr: "Olmadı: {l}.",
             txBusy: "Önceki işlem bitmeden yenisi gönderilemez.",
             txTimeout: "İşlem 3 dakikada bloğa girmedi. Explorer'dan kontrol edin.",
-            txReverted: "İşlem zincirde geri alındı. Durum bu arada değişmiş olabilir; tekrar deneyin.",
+            txReverted: "İşlem zincirde geri alındı: durum bu arada değişmiş olabilir (ör. oylama süresi doldu ya da teklif yürütüldü).",
             rejected: "İşlemi cüzdanda reddettiniz.",
             generic: "Beklenmeyen hata: {m}",
             fixErrors: "Formdaki hataları düzeltin.",
@@ -119,8 +119,8 @@
             errBoardDup: "Aynı adres kurulda iki kez var: {a}",
             errBoardMax: "Kurulda en fazla 20 üye olabilir.",
             errM: "İmza eşiği 1 ile kurul üye sayısı arasında olmalı.",
-            errAmount: "Geçersiz miktar: {a}",
-            errMemberLine: "Üye listesinde okunamayan satır: {a}",
+            errAmount: "Geçersiz miktar: {a}. Sayıyı binlik ayırıcı olmadan yazın; ondalık için virgül ya da nokta kullanın (ör. 1000 ya da 2,5).",
+            errMemberLine: "Okunamayan satır: {a}. Her satıra bir adres ve isterseniz binlik ayırıcı olmadan bir miktar yazın (ör. 1000).",
             errMembersMax: "Kuruluşta en fazla 200 adrese token verilebilir; kalanını sonra Kurucu sekmesinden dağıtın.",
             errNoVoters: "Oylamalı bir DAO'da oy verecek kimse yok: kurucuya ya da üyelere token verin veya açık katılımı açın.",
             errFounderWallet: "Kurucuya token vermek için önce cüzdanı bağlayın.",
@@ -202,14 +202,14 @@
             d11: "Anayasa, aşağıdaki metinle değişir.",
             list: "Teklifler", none: "Henüz teklif yok.", noneFilter: "Bu filtrede teklif yok.",
             older: "Daha eski teklifleri göster", fAll: "Tümü", fOpen: "Açık", fDone: "Biten",
-            st0: "Oylamada", st1: "Reddedildi", st2c: "Kabul edildi", st2early: "Kabul edildi (sonuç kesin)",
+            st0: "Oylamada", st1: "Reddedildi", st2c: "Kabul edildi", st2early: "Kabul edildi (oylama sonucu kesin)",
             st2b: "İmza bekliyor ({s}/{m})", st2h: "Kabul edildi, imza bekliyor ({s}/{m})", st2ready: "Yürütülmeye hazır",
             st3: "Uygulandı", st4: "İptal edildi",
             for: "Evet", against: "Hayır", abstain: "Çekimser",
             participation: "Katılım", support: "Evet oranı", quorumMark: "yeter sayı",
             votableTok: "Oy hakkı olan toplam güç: {n}", votableMem: "Oy hakkı olan üye: {n}",
             left: "{t} kaldı", ended: "Süre doldu, sonuç sonraki blokta kesinleşir",
-            yourVote: "Oyunuz: {v}", noWeight: "Bu teklifte oy hakkınız yok: teklif açılmadan önceki blokta oy gücünüz yoktu.",
+            yourVote: "Oyunuz: {v}", noWeight: "Bu teklifte oy hakkınız yok: teklif açılmadan önceki blokta oy gücünüz yoktu (token almamıştınız ya da oyunuzu devretmiştiniz).",
             failQuorum: "Reddedilme nedeni: katılım yetersiz ({p}, gereken {q}).",
             failSupport: "Reddedilme nedeni: evet oyları karar eşiğine ulaşmadı.",
             proposer: "Teklif eden", signatures: "İmzalar: {s}, gereken {m}", signaturesDone: "İmzalar: {s}",
@@ -248,7 +248,7 @@
             charterTitle: "Anayasa", saveCharter: "Anayasayı kaydet", charterLabel: "Anayasa değişikliği",
             renounceTitle: "Kurucu yetkisini bırak",
             renounceHelp: "Bundan sonra token basmak, kurulu ve kuralları değiştirmek yalnız teklif ve oylamayla olur. Kurucu veto hakkını da kaybeder. Bu işlem geri alınamaz.",
-            renounceBtn: "Yetkiyi bırak", renounceConfirm: "Kurucu yetkisi kalıcı olarak bırakılsın mı? Bu işlem geri alınamaz.",
+            renounceBtn: "Yetkiyi bırak", renounceConfirm: "Kurucu yetkisi kalıcı olarak bırakılsın mı? Bu işlem geri alınamaz.", renounceJoinOpen: "Önce açık katılımı kapatın: yetki bırakıldıktan sonra açık katılım hiçbir yoldan kapatılamaz.",
             renounceLabel: "Kurucu yetkisini bırakma",
             // events
             evTitle: "Zincirdeki olaylar", evNone: "Henüz olay yok.",
@@ -336,7 +336,7 @@
             txErr: "Failed: {l}.",
             txBusy: "Wait for the previous transaction to finish.",
             txTimeout: "The transaction was not mined within 3 minutes. Check it in the explorer.",
-            txReverted: "The transaction was reverted on chain. The state may have changed meanwhile; try again.",
+            txReverted: "The transaction was reverted on chain: the state may have changed meanwhile (e.g. voting ended or the proposal was executed).",
             rejected: "You rejected the transaction in the wallet.",
             generic: "Unexpected error: {m}",
             fixErrors: "Fix the errors in the form.",
@@ -384,8 +384,8 @@
             errBoardDup: "The same address is on the board twice: {a}",
             errBoardMax: "The board can have at most 20 members.",
             errM: "The signature threshold must be between 1 and the board size.",
-            errAmount: "Invalid amount: {a}",
-            errMemberLine: "Unreadable line in the member list: {a}",
+            errAmount: "Invalid amount: {a}. Type the number without thousands separators; use a comma or a dot for decimals (e.g. 1000 or 2.5).",
+            errMemberLine: "Unreadable line: {a}. Put one address per line and, if you like, an amount without thousands separators (e.g. 1000).",
             errMembersMax: "At most 200 addresses can receive tokens at deployment; airdrop the rest from the Founder tab later.",
             errNoVoters: "A voting DAO needs voters: give tokens to the founder or members, or open membership.",
             errFounderWallet: "Connect the wallet to give tokens to the founder.",
@@ -463,14 +463,14 @@
             d11: "The charter is replaced with the text below.",
             list: "Proposals", none: "No proposals yet.", noneFilter: "No proposals in this filter.",
             older: "Show older proposals", fAll: "All", fOpen: "Open", fDone: "Closed",
-            st0: "Voting", st1: "Defeated", st2c: "Passed", st2early: "Passed (result final)",
+            st0: "Voting", st1: "Defeated", st2c: "Passed", st2early: "Passed (vote outcome final)",
             st2b: "Waiting for signatures ({s}/{m})", st2h: "Passed, waiting for signatures ({s}/{m})", st2ready: "Ready to execute",
             st3: "Executed", st4: "Canceled",
             for: "For", against: "Against", abstain: "Abstain",
             participation: "Turnout", support: "For share", quorumMark: "quorum",
             votableTok: "Voting power that can vote: {n}", votableMem: "Members who can vote: {n}",
             left: "{t} left", ended: "Time is up, the result is final in the next block",
-            yourVote: "Your vote: {v}", noWeight: "You cannot vote on this proposal: you had no voting power in the block before it opened.",
+            yourVote: "Your vote: {v}", noWeight: "You cannot vote on this proposal: you had no voting power in the block before it opened (no tokens yet, or your vote was delegated).",
             failQuorum: "Defeated: turnout too low ({p}, needed {q}).",
             failSupport: "Defeated: for votes did not reach the approval threshold.",
             proposer: "Proposer", signatures: "Signatures: {s}, needed {m}", signaturesDone: "Signatures: {s}",
@@ -507,7 +507,7 @@
             charterTitle: "Charter", saveCharter: "Save charter", charterLabel: "Charter change",
             renounceTitle: "Give up the founder role",
             renounceHelp: "From then on minting tokens and changing the board or the rules happen only through proposals and votes. The founder also loses the veto. This cannot be undone.",
-            renounceBtn: "Give it up", renounceConfirm: "Give up the founder role for good? This cannot be undone.",
+            renounceBtn: "Give it up", renounceConfirm: "Give up the founder role for good? This cannot be undone.", renounceJoinOpen: "Close open membership first: once the founder role is given up, open membership can never be closed.",
             renounceLabel: "Giving up the founder role",
             evTitle: "Events on the chain", evNone: "No events yet.",
             evDAOCreated: "DAO created: {n}",
@@ -604,7 +604,10 @@
     function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
     function same(a, b) { return !!a && !!b && String(a).toLowerCase() === String(b).toLowerCase(); }
     function short(a) { return a ? a.slice(0, 6) + '…' + a.slice(-4) : ''; }
-    function toast(msg) { if (typeof window.showToast === 'function') window.showToast(msg, 4000); }
+    function unesc(s) {
+        return String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+    }
+    function toast(msg) { if (typeof window.showToast === 'function') window.showToast(unesc(msg), 4000); }
     function locale() { return S.lang === 'tr' ? 'tr-TR' : 'en-US'; }
     function decSep() { return S.lang === 'tr' ? ',' : '.'; }
     function fmtInt(n) {
@@ -649,7 +652,10 @@
     }
     function chainNow() { return Math.floor(Date.now() / 1000 + S.skew); }
     function parseAmt(str, allowZero) {
-        var s = String(str == null ? '' : str).trim().replace(',', '.');
+        var s = String(str == null ? '' : str).trim();
+        // The Turkish UI prints 1000 as "1.000"; read as a decimal that would be 1 token.
+        if (/^[1-9]\d{0,2}([.,]\d{3})+$/.test(s)) return null;
+        s = s.replace(',', '.');
         if (s === '') return allowZero ? 0n : null;
         if (/^\.\d+$/.test(s)) s = '0' + s;
         if (!/^\d+(\.\d{1,18})?$/.test(s)) return null;
@@ -841,6 +847,9 @@
             S.account = accs && accs.length ? ethers.getAddress(accs[0]) : null;
             S.signer = null; S.ethBal = null;
             if (S.account) { S.eth = eth; S.bp = new ethers.BrowserProvider(eth); }
+            if (S.account && S.chainId == null) {
+                eth.request({ method: 'eth_chainId' }).then(function (c) { S.chainId = parseInt(c, 16); renderAll(); }).catch(function () { /* ignore */ });
+            }
             fillFirstBoardRow();
             renderAll();
             refresh(true);
@@ -1112,6 +1121,7 @@
             setHash(a);
             S.tab = 'overview';
             showTab('overview');
+            renderDynamic();
             await refresh(true);
             return true;
         } catch (e) {
@@ -2293,6 +2303,7 @@
                 return daoTx(t('charterLabel'), 'setCharter', [ch]);
             }
             case 'renounce':
+                if (i && i.joinAmount > 0n) { toast(t('renounceJoinOpen')); return; }
                 if (!window.confirm(t('renounceConfirm'))) return;
                 return daoTx(t('renounceLabel'), 'renounceAdmin', []);
         }
