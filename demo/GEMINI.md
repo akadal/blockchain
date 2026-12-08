@@ -26,7 +26,11 @@ The project is structured as a Single Page Application (SPA). Navigation is hand
 .
 ├── index.html               # Main entry point. Contains the complete DOM structure for all sections.
 ├── css/
-│   └── style.css            # Global stylesheet. Contains all layout, components, and theming (light/dark).
+│   ├── style.css            # Global stylesheet. Contains all layout, components, and theming (light/dark).
+│   └── dao-studio.css       # DAO Studio styles (ds-* classes, built on the style.css variables).
+├── contracts/
+│   └── AkadalDAO.sol        # The on-chain DAO used by the DAO Studio (ERC20 votes + proposals + board + treasury).
+├── build_dao.js             # Compiles AkadalDAO.sol with solc and writes js/dao-contract.js (`node build_dao.js` in demo/).
 ├── js/
 │   ├── app.js               # Core app logic: tab navigation, mobile menu, toast notifications, theming, and shared crypto utilities (sha256).
 │   ├── hash.js              # Section 1: SHA-256 hashing demo.
@@ -44,7 +48,10 @@ The project is structured as a Single Page Application (SPA). Navigation is hand
 │   ├── tokenomics.js        # Section 12: Token economy simulator (Mint, Burn, Transfer, Stake, Vest, Price Simulation).
 │   ├── nft.js               # Section 13: NFT & RWA simulator (Minting, Fractionalization, Marketplace).
 │   ├── defi.js              # Section 14: DeFi simulator (AMM Swaps, Liquidity Pools, Lending/Borrowing, Yield Farming).
-│   ├── dao.js               # Section 15: DAO simulator (Proposals, Voting, Quorum, Execution, Hostile Takeovers).
+│   ├── dao.js               # Section 15: DAO simulator (Proposals, Voting, Quorum, Execution, Hostile Takeovers) and the mode switch.
+│   ├── dao-contract.js      # Generated: AkadalDAO ABI, bytecode and version (window.AKADAL_DAO_ARTIFACT). Do not edit by hand.
+│   ├── dao-templates.js     # 13 DAO examples (TR/EN): association, class, company with board, multisig, protocol, grants, ...
+│   ├── dao-studio.js        # Section 15 on-chain mode: DAO Studio (create, open, vote, sign, execute, mint, airdrop, admin).
 │   └── wordlist.js          # BIP39 wordlist for mnemonic generation.
 ├── Dockerfile               # Nginx setup for serving the static files.
 └── docker-compose.yml       # Docker compose configuration (exposes port 6080).
@@ -79,9 +86,9 @@ These sections do not use real smart contracts or `ethers.js`. They are high-lev
 * **NFT:** Features two modes:
   * **Simulated:** Simulates minting, transferring, marketplace listing/buying, and fractional ownership (splitting an NFT into fungible shares). Generates visual representations of NFTs using HTML5 Canvas.
   * **Web3 (MetaMask):** Connects to a real browser wallet to deploy an `AdvancedNFT` contract. Supports fully on-chain minting (Base64 JSON and SVG), transferring, listing for sale, and buying natively on the blockchain.
-* **DAO:** Features two modes:
-  * **Simulated:** Simulates token-weighted voting on proposals. Includes a "Simulate Others" feature where AI/randomized agents vote to demonstrate quorum and proposal resolution. It also features a "Hostile Takeover Simulation" where a malicious whale attempts to drain the treasury.
-  * **Web3 (MetaMask):** Connects to a browser wallet to deploy and interact with real governance smart contracts. Includes deploying an ERC20 governance token and a basic DAO contract for creating proposals and casting on-chain votes based on token holdings.
+* **DAO:** Features two exclusive modes; `setDaoMode` in `dao.js` switches them and remembers the choice (`localStorage['dao-mode']`, default: studio). A share link `#dao=0x...` always opens the studio.
+  * **Simulated:** Simulates token-weighted voting on proposals. Includes a "Simulate Others" feature where AI/randomized agents vote to demonstrate quorum and proposal resolution. It also features a "Hostile Takeover Simulation" where a malicious whale attempts to drain the treasury. Kept unchanged on purpose: the book's screenshots show it.
+  * **DAO Studio (Akadal Chain):** `dao-studio.js` deploys and drives a real `AkadalDAO` contract through MetaMask. One contract is both the DAO and its ERC20 token, so the token address is the DAO address. Three governance models: community vote (0), assembly vote + board signatures (1 = board only / multisig, 2 = hybrid), with M-of-N signatures. Token-weighted or one-member-one-vote, transferable or not, quorum, approval threshold, voting period, proposal threshold, treasury ETH/tokens, open membership (`join()`, a fixed amount once per address), founder tools (mint, airdrop via `mintBatch`, board and rules, renounce). Proposals cover text decisions, ETH/token payments, minting, board changes, M, quorum, approval, period, proposal threshold and charter. Votes use snapshots (block before the proposal) and delegation; a proposal is decided early when the remaining votes cannot change it; a board member who proposes also signs. Templates in `dao-templates.js` fill the create form. Reads go through a direct JSON-RPC provider (`DS_CONFIG` can override chain settings); writes go through the wallet with a padded gas limit because Geth estimates against the latest block. Contract errors are translated to TR/EN messages. DAOs are found by `DAOCreated` logs; `VERSION` must match the artifact (`AkadalDAO/2`), older DAOs are refused with a message.
 * **Consensus & Distributed Networks:** The `consensus.js` and `distributed.js` files include interactive gamification to explain complex topics. This includes a Byzantine Generals Problem simulator, a Proof of Work hash race vs. bot miners, a Proof of Stake lottery, and a 51% network attack simulation.
 
 ## UI/UX Guidelines
@@ -97,6 +104,7 @@ These sections do not use real smart contracts or `ethers.js`. They are high-lev
   2. Add the `source`, `abi`, and `bytecode` to the `CONTRACT_TEMPLATES` object in `contracts-data.js`.
   3. Add a selection button in the `index.html` (under `#section-contracts`).
   4. If you want it to work in Simulated mode, you must implement the mock logic inside `initSimulatedState` and `createSimulatedContract` in `contracts.js`.
+* **Changing AkadalDAO:** Edit `contracts/AkadalDAO.sol`, run `node build_dao.js` in `demo/`, bump `VERSION` in the contract and the version string in `build_dao.js` when the ABI changes (the studio refuses DAOs of another version), then run `tests/dao_contract.test.js` and `tests/dao_studio.e2e.js` (see the root README).
 * **Modifying Simulators:** Update the respective JS file (e.g., `defi.js`). Ensure you update the UI rendering functions (like `updateDefiUI`) and log events using the specific logging helper (like `defiLog`).
 
 ## Running the Application

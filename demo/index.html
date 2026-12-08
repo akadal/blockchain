@@ -10,6 +10,7 @@
     <meta name="author" content="akadal">
     <meta name="theme-color" content="#080b10">
     <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dao-studio.css?v=2">
 </head>
 
 <body>
@@ -2216,7 +2217,7 @@
                 <!-- Mode Toggle -->
                 <div class="wallet-mode-toggle" style="margin-bottom: var(--space-lg);">
                     <button class="wallet-mode-btn active" id="daoModeSimulated" onclick="setDaoMode('simulated')">🧪 Simulated (Eğitim Modu)</button>
-                    <button class="wallet-mode-btn" id="daoModeWeb3" onclick="setDaoMode('web3')">🌐 Web3 (MetaMask/Gerçek)</button>
+                    <button class="wallet-mode-btn" id="daoModeWeb3" onclick="setDaoMode('web3')">⛓️ DAO Stüdyosu (Akadal Chain)</button>
                 </div>
 
                 <!-- SIMULATED MODE CONTAINER -->
@@ -2359,102 +2360,10 @@
                 </div>
                 </div> <!-- END SIMULATED MODE CONTAINER -->
 
-                <!-- WEB3 MODE CONTAINER -->
+                <!-- WEB3 MODE CONTAINER: DAO Studio (js/dao-studio.js) -->
                 <div id="daoWeb3Container" style="display: none;">
-
-                    <!-- Wallet & DAO Setup -->
-                    <div class="card">
-                        <div class="card-title" style="color: var(--accent-orange);">🔗 Web3 Wallet & DAO Contracts</div>
-
-                        <div id="web3DaoWalletSection">
-                            <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: var(--space-md);">Please connect your MetaMask wallet. Ensure you are on the <strong>Akadal Chain</strong>.</p>
-                            <button onclick="web3DaoConnectWallet()" id="web3DaoConnectBtn" class="btn btn-orange btn-full">Connect MetaMask 🦊</button>
-                        </div>
-
-                        <div id="web3DaoSetupSection" style="display: none; margin-top: var(--space-md);">
-                            <div class="wallet-badge" style="margin-bottom: var(--space-md);">
-                                <div class="wallet-badge-row">
-                                    <span class="wallet-badge-label">Wallet</span>
-                                    <span class="wallet-badge-value" id="web3DaoWalletAddr">—</span>
-                                </div>
-                                <div class="wallet-badge-row">
-                                    <span class="wallet-badge-label">Network</span>
-                                    <span class="wallet-badge-value" id="web3DaoNetwork">—</span>
-                                </div>
-                            </div>
-
-                            <div class="te-split" style="gap: var(--space-md);">
-                                <div class="te-split-half" style="border-right: 1px solid var(--border-color); padding-right: var(--space-md);">
-                                    <div class="card-title" style="font-size: 14px; color: var(--accent-blue);">Load Existing DAO</div>
-                                    <div class="form-group">
-                                        <label class="form-label">DAO Contract Address</label>
-                                        <input type="text" id="web3DaoContractAddr" class="form-input form-input-sm" placeholder="0x...">
-                                    </div>
-                                    <button onclick="web3DaoLoadContract()" id="web3DaoLoadBtn" class="btn btn-blue btn-sm btn-full">Load DAO ⬇️</button>
-                                </div>
-
-                                <div class="te-split-half" style="padding-left: var(--space-md);">
-                                    <div class="card-title" style="font-size: 14px; color: var(--accent-purple);">Deploy New DAO</div>
-                                    <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: var(--space-sm);">Deploys a Governance Token (GOV) first, then the SimpleDAO contract linked to it.</p>
-                                    <button onclick="web3DaoDeployBundle()" id="web3DaoDeployBtn" class="btn btn-purple btn-sm btn-full">Deploy DAO Bundle 🚀</button>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Web3 DAO Interaction (Hidden until loaded) -->
-                    <div id="web3DaoInteractionContainer" style="display: none;">
-
-                        <!-- Web3 Member Info -->
-                        <div class="card">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-sm);">
-                                <div class="card-title" style="color:var(--accent-blue); margin: 0;">Your Membership</div>
-                                <button onclick="web3DaoMintGovTokens()" class="btn btn-sm btn-pink">Mint 100 GOV 🚰</button>
-                            </div>
-
-                            <div class="te-metrics">
-                                <div class="te-metric">
-                                    <div class="te-metric-label">Token Balance</div>
-                                    <div class="te-metric-value" id="web3DaoUserBal" style="color:var(--accent-green);">0 GOV</div>
-                                </div>
-                                <div class="te-metric">
-                                    <div class="te-metric-label">Voting Power</div>
-                                    <div class="te-metric-value" id="web3DaoUserVotes" style="color:var(--accent-purple);">0</div>
-                                </div>
-                            </div>
-                            <p style="font-size: 11px; color: var(--text-muted); margin-top: var(--space-sm);">Tokens must be minted or transferred to increase your voting power. Voting power determines your influence on proposals.</p>
-                        </div>
-
-                        <!-- Web3 Create Proposal -->
-                        <div class="card">
-                            <div class="card-title" style="color:var(--accent-orange);">Create On-Chain Proposal</div>
-                            <div class="form-group">
-                                <label class="form-label">Description</label>
-                                <input type="text" id="web3DaoPropDesc" class="form-input form-input-sm" placeholder="e.g. Upgrade the protocol">
-                            </div>
-                            <button onclick="web3DaoCreateProposal()" class="btn btn-orange btn-full">Submit Proposal 📝</button>
-                        </div>
-
-                        <!-- Web3 Proposals List -->
-                        <div class="card">
-                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-md);">
-                                <div class="card-title" style="color:var(--accent-green); margin: 0;">Active Proposals</div>
-                                <button onclick="web3DaoRefreshProposals()" class="btn btn-sm btn-ghost">Refresh 🔄</button>
-                            </div>
-                            <div class="form-group" style="margin-bottom: var(--space-md);">
-                                <label class="form-label">Fetch specific proposal by ID</label>
-                                <div style="display: flex; gap: var(--space-sm);">
-                                    <input type="number" id="web3DaoFetchId" class="form-input form-input-sm" placeholder="ID (e.g. 1)" style="flex: 1;">
-                                    <button onclick="web3DaoFetchProposal()" class="btn btn-ghost btn-sm">Fetch</button>
-                                </div>
-                            </div>
-
-                            <div id="web3DaoProposalsList">
-                                <p style="color:var(--text-muted);font-size:13px;text-align:center;">No proposals loaded. Fetch one by ID to view.</p>
-                            </div>
-                        </div>
-
-                    </div>
+                    <div id="daoStudio" class="ds-root"></div>
+                    <a id="dsFaucetHref" href="https://blockchain.akadal.tr" hidden></a>
                 </div> <!-- END WEB3 MODE CONTAINER -->
 
             </div>
@@ -2488,7 +2397,10 @@
     <script src="js/tokenomics.js"></script>
     <script src="js/nft.js"></script>
     <script src="js/defi.js"></script>
-    <script src="js/dao.js"></script>
+    <script src="js/dao.js?v=2"></script>
+    <script src="js/dao-contract.js?v=2"></script>
+    <script src="js/dao-templates.js?v=2"></script>
+    <script src="js/dao-studio.js?v=2"></script>
 </body>
 
 </html>

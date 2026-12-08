@@ -54,6 +54,7 @@ The system is orchestrated via `docker-compose.yml` and consists of 4 main servi
 - **Role:** Visual Blockchain Demo application (merged from `akadal/blockchaindemo`) for educational purposes. Allows users to interact with concepts like hashing, blocks, and distributed networks interactively.
 - **Setup:** Fully isolated Node.js application. Configured with environment variables `DEMO_URL`, `RPC_URL`, `EXPLORER_URL`, and `MAIN_URL` which can be managed dynamically via Coolify.
 - **Exposure:** Port `3000` internal, mapped to host port `5454`. Accessed publicly via subdomain `demo.blockchain.akadal.tr`.
+- **DAO Studio:** the DAO section deploys and drives a real `AkadalDAO` contract (`demo/contracts/AkadalDAO.sol`, built by `demo/build_dao.js`) on Akadal Chain. Tests: `tests/dao_contract.test.js` (contract) and `tests/dao_studio.e2e.js` (browser, Playwright with an injected test wallet); both run against a local `geth --dev` or, with `FUNDER_KEY`, against the live chain. Details in `demo/GEMINI.md`.
 
 ## 3. Key Configurations & Networking details
 - **Pre-funded Master Account:** the Clique signer generated on first boot; it receives 1,000,000 ETH in genesis and owns the Akadal Test USDT contract. Read its address from `GET /health` on the faucet or the `Clique signer:` line in the geth logs. Its key never leaves the `geth_data_v3` volume.

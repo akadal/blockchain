@@ -215,6 +215,22 @@ Run integration checks against a running stack:
 node tests/integration_test.js
 ```
 
+Run the DAO contract and DAO Studio tests (local `geth --dev`, 1 s blocks):
+
+```bash
+docker run -d --name dao-geth -p 127.0.0.1:18545:8545 ethereum/client-go:v1.13.15   --dev --dev.period 1 --http --http.addr 0.0.0.0 --http.api eth,net,web3 --http.corsdomain '*'
+node --test tests/dao_contract.test.js
+node --test tests/dao_studio.e2e.js
+```
+
+The browser test drives `demo/index.html` with Playwright (system Edge by default,
+`BROWSER_CHANNEL=chrome` for Chrome) and an injected test wallet. To run either test on the
+live chain, give a funded throwaway key; unused ETH is sent back to it at the end:
+
+```bash
+RPC_URL=https://rpc.blockchain.akadal.tr FUNDER_KEY=0x... node --test tests/dao_studio.e2e.js
+```
+
 Override integration targets when needed:
 
 ```bash
@@ -233,7 +249,7 @@ node tests/integration_test.js
 |-- nginx/                      # RPC proxy image and CORS-aware Nginx config
 |-- faucet/                     # Main app, faucet API, AkadalUSDT contract artifact
 |-- demo/                       # Interactive browser learning lab
-|-- tests/                      # Unit and integration test scripts
+|-- tests/                      # Unit, integration, DAO contract and DAO Studio browser tests
 `-- GEMINI.md                   # Maintainer/AI project context
 ```
 
